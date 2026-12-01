@@ -1,0 +1,18 @@
+StatEvolve implements a program-evolution interface for statistical estimator
+search, following the interface popularized by OpenEvolve:
+
+  https://github.com/algorithmicsuperintelligence/openevolve
+
+OpenEvolve is Copyright (c) its contributors and is distributed under the
+Apache License 2.0.  This project reuses the following ideas and interface
+conventions:
+
+  * a mutable program delimited by EVOLVE-BLOCK markers;
+  * an external evaluator that returns a scalar score and diagnostic metrics;
+  * an LLM mutation -> evaluation -> selection loop.
+
+The controller in `evolve.py` is the StatEvolve implementation of this
+interface for the estimator search described in the report.
+
+If you redistribute this directory, keep this notice and the Apache-2.0
+license of the upstream project.
