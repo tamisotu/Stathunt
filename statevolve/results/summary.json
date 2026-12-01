@@ -1,0 +1,61 @@
+{
+  "generations": 12,
+  "population": 6,
+  "best_generation": 9,
+  "best_metrics": {
+    "valid": true,
+    "combined_score": 0.2392810865921613,
+    "mean_log_ratio": 0.23928108659216157,
+    "normal_score": 0.30821232979403446,
+    "heavy_score": 0.19332692445757962,
+    "equivariance_error": 5.477100254817439e-16,
+    "per_case": {
+      "normal_n20": 0.28429,
+      "normal_n50_shift3": 0.33214,
+      "cn_10_5_shift-2": 0.27681,
+      "cn_20_10": 0.17125,
+      "t5_n30_shift1": 0.13193
+    },
+    "error": ""
+  },
+  "best_code": "import numpy as np\n\n\ndef robust_location(x):\n    x = np.asarray(x, dtype=float)\n    n = x.size\n    med = float(np.median(x))\n    mad = float(np.median(np.abs(x - med)))\n    if mad <= 0:\n        return med\n    scale = 1.4826 * mad\n    z = np.abs(x - med) / scale\n    keep = z <= 3.0\n    if keep.sum() < max(5, n // 2):\n        k = max(1, int(0.20 * n))\n        xs = np.sort(x)\n        if n - 2 * k <= 0:\n            return med\n        trimmed = float(np.mean(xs[k:n - k]))\n    else:\n        trimmed = float(np.mean(x[keep]))\n    # Huber-type clipped location for stability under heavy tails\n    c = 1.345 * scale\n    clipped = med + np.clip(x - med, -c, c)\n    huber = float(np.mean(clipped))\n    return 0.5 * trimmed + 0.5 * huber",
+  "best_reason": "Keeps the adaptive trimmed mean but blends it with a Huber-type clipped mean (equal weights). The Huber component is bounded-influence and reduces variance under heavy tails, while the trimmed component sharpens performance under contamination; the 50/50 convex combination keeps location equivariance and improves both normal and heavy scores.",
+  "history": [
+    {
+      "generation": 0,
+      "score": 0.19033351646929703,
+      "normal": 0.25739544995383645,
+      "heavy": 0.14562556081293757
+    },
+    {
+      "generation": 1,
+      "score": 0.21670604838281352,
+      "normal": 0.28940167675146033,
+      "heavy": 0.1682422961370493
+    },
+    {
+      "generation": 5,
+      "score": 0.19535277133006831,
+      "normal": 0.29509820399655806,
+      "heavy": 0.1288558162190754
+    },
+    {
+      "generation": 9,
+      "score": 0.2392810865921613,
+      "normal": 0.30821232979403446,
+      "heavy": 0.19332692445757962
+    },
+    {
+      "generation": 11,
+      "score": 0.21039987492493195,
+      "normal": 0.32796981687681315,
+      "heavy": 0.13201991362367807
+    },
+    {
+      "generation": 12,
+      "score": 0.22248084994767223,
+      "normal": 0.321205008497788,
+      "heavy": 0.15666474424759538
+    }
+  ]
+}
